@@ -86,6 +86,13 @@ export default function RecipePage({ params }: RecipePageProps) {
   const fetchRecipe = useCallback(async () => {
     try {
       setIsLoading(true);
+      
+      // Validate slug
+      if (!params.slug || typeof params.slug !== 'string') {
+        notFound();
+        return;
+      }
+      
       const response = await fetch(`/api/v1/recipes/${params.slug}`);
       if (response.ok) {
         const data = await response.json();
@@ -93,9 +100,13 @@ export default function RecipePage({ params }: RecipePageProps) {
         setCurrentServings(data.data.recipe.servings);
       } else if (response.status === 404) {
         notFound();
+      } else {
+        console.error("Failed to fetch recipe:", response.status);
+        notFound();
       }
     } catch (error) {
       console.error("Failed to fetch recipe:", error);
+      notFound();
     } finally {
       setIsLoading(false);
     }

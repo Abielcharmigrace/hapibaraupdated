@@ -61,11 +61,21 @@ export default function EventDetailPage() {
   const fetchEvent = useCallback(async () => {
     try {
       setIsLoading(true);
+      setError(null);
+      
+      // Validate event ID
+      if (!params.id || isNaN(Number(params.id))) {
+        setError("Invalid event ID");
+        return;
+      }
+      
       const response = await fetch(`/api/v1/events/${params.id}`);
       
       if (!response.ok) {
         if (response.status === 404) {
           setError("Event not found");
+        } else if (response.status === 400) {
+          setError("Invalid event ID");
         } else {
           setError("Failed to load event");
         }
